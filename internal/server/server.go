@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"redis/internal/executor"
+	"redis/internal/parser"
 )
 
 type Server struct {
@@ -59,7 +61,22 @@ func (s *Server) handleConnection(conn net.Conn) {
 		}
 		message := string(buffer[:n])
 
-		fmt.Printf("The message recieved is %q",message)
+		cmd, err := parser.Parse(message)
+		if err != nil {
+			fmt.Println("Parsing error:", err)
+			continue
+		}
+
+		response := executor.Execute(cmd)
+		fmt.Println(response)
+
+		_, err = conn.Write([]byte(response))
+		if err != nil {
+			fmt.Println("Write Failed", err)
+			return
+		}
+
+		fmt.Println("Response Sent successfully.")
 
 	}
 }

@@ -25,4 +25,18 @@ func main() {
 	}
 
 	fmt.Println("Sent:", message)
+
+	buffer :=  make([]byte,1024)
+
+	n,err := conn.Read(buffer)
+
+	if err!= nil {
+		fmt.Println("Read Failed",err)
+		return
+
+	}
+	response := string(buffer[:n])
+	fmt.Println("Recieved:",response)
+
+
 }
